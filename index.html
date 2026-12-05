@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="robots" content="noindex,nofollow"><title>Louvor IPALPHA Wrapped 2026</title>
+<meta name="robots" content="noindex,nofollow"><title>IPALPHA Música · 2026</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.3.0/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.3.0/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.3.0/700.css">
@@ -65,7 +65,7 @@ html.pdf .pt{display:flex}
 </svg>
 <div id="stage">
   <div id="prog"></div>
-  <div id="top"><svg viewBox="0 0 622 188"><use href="#word"/></svg><span>Louvor · 2026</span><span class="r" id="cnt"></span></div>
+  <div id="top"><svg viewBox="0 0 622 188"><use href="#word"/></svg><span>Música · 2026</span><span class="r" id="cnt"></span></div>
   <div id="slides"></div>
   <div id="tapL" aria-label="Story anterior"></div><div id="tapR" aria-label="Próximo story"></div>
 </div>
@@ -263,7 +263,7 @@ add(K.k,K.w,`
 
 /* ---------- motor dos stories ---------- */
 const slides=document.getElementById('slides'),prog=document.getElementById('prog'),top_=document.getElementById('top'),stage=document.getElementById('stage');
-const pt=`<div class="pt"><svg viewBox="0 0 622 188"><use href="#word"/></svg><span>Louvor · 2026</span><span class="r">__N__</span></div>`;
+const pt=`<div class="pt"><svg viewBox="0 0 622 188"><use href="#word"/></svg><span>Música · 2026</span><span class="r">__N__</span></div>`;
 slides.innerHTML=S.map((s,i)=>`<section class="s" style="background:${s.bg};color:${s.fg}">${pt.replace('__N__',(i+1)+' / '+S.length)}${s.html}</section>`).join('');
 prog.innerHTML=S.map(()=>'<i><b></b></i>').join('');
 const els=[...slides.children],bars=[...prog.querySelectorAll('b')];
