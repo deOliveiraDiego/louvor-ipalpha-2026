@@ -4,33 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Input List Alpha</title>
+<title>Mapa de Palco Cantata</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: planta do palco (vista de cima, fundo em cima, público embaixo) com a orquestra em blocos; input list logo abaixo. Uma lista de dados alimenta os dois. */
+/* Layout: abas por campus; em cada uma, planta do palco (vista de cima, fundo em cima, público embaixo) e a lista de canais/fontes. */
 :root{
   --bg:#f5f6f7; --panel:#ffffff; --fg:#1b2026; --muted:#5d6670; --line:#d5d9de;
   --stage:#e4e7ea; --stage-edge:#9aa3ad; --apron:#d6dade; --cell:#ffffff;
-  --banda:#c2410c; --cordas:#1d4ed8; --sopros:#0f766e; --coro:#7c3aed; --vozes:#be185d; --extra:#64748b;
+  --banda:#c2410c; --cordas:#1d4ed8; --sopros:#0f766e; --coro:#7c3aed; --vozes:#be185d; --extra:#64748b; --retorno:#a16207;
   --chip-fg:#ffffff;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
-@media screen and (prefers-color-scheme: dark){:root{
+@media (prefers-color-scheme: dark){:root{
   --bg:#12161b; --panel:#1a2027; --fg:#e6e9ec; --muted:#9aa4ae; --line:#2c343d;
   --stage:#232a32; --stage-edge:#55606c; --apron:#2c343d; --cell:#1a2027;
-  --banda:#f97316; --cordas:#60a5fa; --sopros:#2dd4bf; --coro:#a78bfa; --vozes:#f472b6; --extra:#94a3b8;
+  --banda:#f97316; --cordas:#60a5fa; --sopros:#2dd4bf; --coro:#a78bfa; --vozes:#f472b6; --extra:#94a3b8; --retorno:#facc15;
   --chip-fg:#0b0e11; color-scheme:dark}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5}
 .wrap{max-width:1080px;margin:0 auto;padding:28px 16px 48px;display:grid;gap:20px}
-header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+header{display:grid;gap:14px}
 h1{font-size:1.7rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .sub{color:var(--muted);margin:2px 0 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{font-weight:600;text-decoration:none;color:var(--fg);border:1px solid var(--line);background:var(--panel);padding:8px 16px;border-radius:8px}
+.tabs a[aria-current="page"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tabs a:focus-visible{outline:2px solid var(--cordas);outline-offset:2px}
+.campus{display:grid;gap:20px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px}
+.top h2{margin:0;font-size:1.3rem}
+.top p{margin:0;color:var(--muted)}
 .count{font-family:var(--mono);font-weight:600;font-size:.95rem;border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:6px;font-variant-numeric:tabular-nums}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
-.panel h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.panel h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:600}
 .plot{overflow-x:auto}
 .plot svg{display:block;width:100%;min-width:640px;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:.85rem;color:var(--muted)}
@@ -42,207 +51,282 @@ th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);verti
 th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
 td.ch{font-family:var(--mono);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;width:56px}
 tr.grp td{background:var(--bg);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;padding-top:10px}
-.chip{display:inline-block;min-width:30px;text-align:center;border-radius:4px;padding:1px 6px;color:var(--chip-fg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.chip{display:inline-block;min-width:30px;text-align:center;border-radius:4px;padding:1px 6px;color:var(--chip-fg)}
 .note{color:var(--muted);font-size:.85rem}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
 .notes{display:grid;gap:6px;margin:0;padding-left:18px;font-size:.92rem}
 .notes b{font-weight:600}
-@page{size:A4;margin:12mm}
-@media print{
-  body{background:#fff;font-size:12px}
-  .wrap{padding:0;max-width:none;gap:12px}
-  .panel{border:none;padding:0;break-inside:avoid}
-  .plot svg{min-width:0}
-  .lista{break-before:page}
-  th,td{padding:2px 8px}
-  tr.grp td{padding-top:5px}
-  table{font-size:11px}
-  .cols{grid-template-columns:1fr 1fr;gap:12px;order:2}
-  .lista{order:3}
-  svg *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div>
-      <h1>Input List — Campus Alpha</h1>
-      <p class="sub">Culto com orquestra, coro e banda · mesa de 32 canais</p>
+      <h1>Mapa de palco · Cantata de Natal</h1>
+      <p class="sub">Orquestra, coro e banda · planta e lista de canais por campus</p>
     </div>
-    <div class="count">32 / 32 canais</div>
+    <nav class="tabs" aria-label="Campus">
+      <a href="#tambore" data-tab="tambore">Campus Tamboré</a>
+      <a href="#alpha" data-tab="alpha">Campus Alpha</a>
+    </nav>
   </header>
 
-  <section class="panel">
-    <h2>Stage plot · vista de cima</h2>
-    <div class="plot"><svg id="plot" viewBox="0 0 1000 680" role="img" aria-label="Planta do palco com a posição de cada canal"></svg></div>
-    <div class="legend" id="legend"></div>
-  </section>
-
-  <section class="panel lista">
-    <h2>Lista de canais</h2>
-    <div class="tbl"><table>
-      <thead><tr><th>Ch</th><th>Fonte</th><th>Mic / ligação</th><th>Obs.</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table></div>
-  </section>
-
-  <div class="cols">
+  <!-- TAMBORÉ -->
+  <section class="campus" id="tab-tambore">
+    <div class="top">
+      <div><h2>Campus Tamboré</h2><p>Primeira apresentação. Numeração sugerida: o técnico do Tamboré organiza os canais.</p></div>
+      <div class="count">37 fontes</div>
+    </div>
     <section class="panel">
-      <h2>Microfonação</h2>
-      <ul class="notes">
-        <li><b>6 mics novos disponíveis</b>. A distribuição fica com a equipe técnica.</li>
-        <li>Cordas usam os próprios mics: só cabos XLR.</li>
-        <li>Baixo elétrico, teclados e Mac entram por DI.</li>
-        <li>Solistas, narração e pastor: sem fio.</li>
-      </ul>
+      <h3>Stage plot · vista de cima</h3>
+      <div class="plot"><svg id="svg-tambore" viewBox="0 0 1000 680" role="img" aria-label="Planta do palco do Campus Tamboré"></svg></div>
+      <div class="legend"></div>
     </section>
     <section class="panel">
-      <h2>Como coube em 32</h2>
-      <ul class="notes">
-        <li>Com cada instrumento num canal próprio seriam 39.</li>
-        <li>Teclados em mono (1 canal cada).</li>
-        <li>No mesmo canal: oboé + flauta, clarinete + clarone, sax alto + tenor, trompetes 1 + 2, trombones 1 + 2.</li>
-        <li>Mesa cheia, sem canal reserva.</li>
-        <li>No Tamboré, o técnico de lá reorganiza os canais.</li>
-      </ul>
+      <h3>Fontes</h3>
+      <div class="tbl"><table><thead><tr><th>Nº</th><th>Fonte</th><th>Ligação</th><th>Obs.</th></tr></thead><tbody id="rows-tambore"></tbody></table></div>
     </section>
-  </div>
+    <div class="cols">
+      <section class="panel">
+        <h3>Retornos</h3>
+        <ul class="notes">
+          <li><b>Solistas</b>: fones de ouvido próprios. Na via de fone, só o piano principal.</li>
+          <li><b>Coral</b>: sides laterais com a referência do piano. Nenhum outro instrumento ou microfone nesses sides.</li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h3>Microfonação</h3>
+        <ul class="notes">
+          <li><b>6 mics novos disponíveis</b>. A distribuição fica com a equipe técnica.</li>
+          <li>Cordas usam os próprios mics: só cabos XLR.</li>
+          <li>Baixo elétrico, teclados e Mac entram por DI.</li>
+          <li>Coral: 51 pessoas nos 3 arcos.</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- ALPHA -->
+  <section class="campus" id="tab-alpha" hidden>
+    <div class="top">
+      <div><h2>Campus Alpha</h2><p>Mesa de 32 canais.</p></div>
+      <div class="count">32 / 32 canais</div>
+    </div>
+    <section class="panel">
+      <h3>Stage plot · vista de cima</h3>
+      <div class="plot"><svg id="svg-alpha" viewBox="0 0 1000 680" role="img" aria-label="Planta do palco do Campus Alpha"></svg></div>
+      <div class="legend"></div>
+    </section>
+    <section class="panel">
+      <h3>Lista de canais</h3>
+      <div class="tbl"><table><thead><tr><th>Ch</th><th>Fonte</th><th>Mic / ligação</th><th>Obs.</th></tr></thead><tbody id="rows-alpha"></tbody></table></div>
+    </section>
+    <div class="cols">
+      <section class="panel">
+        <h3>Retornos</h3>
+        <ul class="notes">
+          <li><b>Solistas</b>: fones de ouvido próprios. Na via de fone, só o piano principal.</li>
+          <li><b>Coral</b>: retorno central, como em todos os domingos, só com o piano.</li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h3>Como coube em 32</h3>
+        <ul class="notes">
+          <li>Com cada instrumento num canal próprio seriam 39.</li>
+          <li>Teclados em mono (1 canal cada).</li>
+          <li>No mesmo canal: oboé + flauta, clarinete + clarone, sax alto + tenor, trompetes 1 + 2, trombones 1 + 2.</li>
+          <li>Mesa cheia, sem canal reserva. 6 mics novos disponíveis; a distribuição fica com a equipe técnica.</li>
+        </ul>
+      </section>
+    </div>
+  </section>
 </div>
 
 <script>
-const GROUPS={banda:"Banda",cordas:"Cordas",sopros:"Sopros",coro:"Coro",vozes:"Vozes",extra:"Projeção e live"};
-// ch, fonte, grupo, ligação, obs
-const CH=[
- ["1","Bumbo","banda","Mic bateria"],
- ["2","Caixa","banda","Mic bateria"],
- ["3","Overhead L","banda","Mic bateria"],
- ["4","Overhead R","banda","Mic bateria"],
- ["5","Contrabaixo elétrico","banda","DI","Mesmo músico do acústico (ch 12)"],
- ["6","Teclado 1","banda","DI mono","Canto direito"],
- ["7","Teclado 2 · piano","banda","DI mono","Lado esquerdo"],
- ["8","1º Violino","cordas","Mic próprio · XLR"],
- ["9","2º Violino","cordas","Mic próprio · XLR"],
- ["10","Viola","cordas","Mic próprio · XLR"],
- ["11","Cello","cordas","Mic próprio · XLR"],
- ["12","Contrabaixo acústico","cordas","Mic próprio · XLR"],
- ["13","Oboé + Flauta","sopros","A definir pela equipe","Mesmo canal"],
- ["14","Clarinete + Clarone","sopros","A definir pela equipe","Mesmo canal"],
- ["15","Trompa","sopros","A definir pela equipe","Campana aponta para trás"],
- ["16","Sax alto + Sax tenor","sopros","A definir pela equipe","Mesmo canal"],
- ["17","Trompetes 1 + 2","sopros","A definir pela equipe","Mesmo canal"],
- ["18","Trombones 1 + 2","sopros","A definir pela equipe","Mesmo canal"],
- ["19","Tuba","sopros","A definir pela equipe"],
- ["20","Coro · arco esquerdo","coro","A definir pela equipe"],
- ["21","Coro · centro E","coro","A definir pela equipe"],
- ["22","Coro · centro D","coro","A definir pela equipe"],
- ["23","Coro · arco direito","coro","A definir pela equipe"],
- ["24","Coral infantil","coro","A definir pela equipe","Frente, ao lado do maestro"],
- ["25","Solista 1","vozes","Sem fio"],
- ["26","Solista 2","vozes","Sem fio"],
- ["27","Solista 3","vozes","Sem fio"],
- ["28","Narração","vozes","Sem fio"],
- ["29","Pastor","vozes","Headset ou lapela"],
- ["30","Mac da projeção","extra","DI mono","Áudio dos vídeos"],
- ["31","Live 1","extra","Linha"],
- ["32","Live 2","extra","Linha"]
-].map(([ch,src,g,lig,obs])=>({ch,src,g,lig,obs}));
-const G=Object.fromEntries(CH.map(c=>[c.ch,c.g]));
-
-const NS="http://www.w3.org/2000/svg", svg=document.getElementById("plot");
-let alvo=svg;
-function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;alvo.appendChild(e);return e}
-const V=n=>`var(--${n})`, F={"font-family":"var(--sans)"};
-const txt=(x,y,s,o={})=>el("text",Object.assign({x,y,"text-anchor":"middle","font-size":11,fill:V("fg")},F,o),s);
-function chip(ch,x,y,r){ // r = raio do círculo pequeno, senão pílula
-  const g=G[ch];
-  if(r){el("circle",{cx:x,cy:y,r,fill:V(g)});txt(x,y+3.5,ch,{"font-size":10,"font-weight":600,fill:V("chip-fg"),"font-family":"var(--mono)"});return}
-  const w=ch.length>1?28:22;
-  el("rect",{x:x-w/2,y:y-10,width:w,height:20,rx:10,fill:V(g)});
-  txt(x,y+4,ch,{"font-size":11.5,"font-weight":600,fill:V("chip-fg"),"font-family":"var(--mono)"});
-}
-function chips(list,cx,y){const w=30,total=list.length*w-4;list.forEach((c,i)=>chip(c,cx-total/2+i*w+13,y))}
-
-// palco
-el("polygon",{points:"60,300 280,40 720,40 940,300 940,520 60,520",fill:V("stage"),stroke:V("stage-edge"),"stroke-width":2});
-el("rect",{x:60,y:520,width:880,height:100,fill:V("apron"),stroke:V("stage-edge"),"stroke-width":2});
-txt(500,28,"FUNDO",{fill:V("muted"),"letter-spacing":"2","font-size":12});
-txt(500,656,"PÚBLICO",{fill:V("muted"),"letter-spacing":"2","font-size":12});
-
-// coro: 3 arcos
-const coro={fill:V("coro"),"fill-opacity":.14,stroke:V("coro"),"stroke-opacity":.5,"stroke-dasharray":"5 4"};
-el("rect",Object.assign({x:340,y:58,width:320,height:92,rx:6},coro));
-el("rect",Object.assign({x:-95,y:-38,width:190,height:76,rx:6,transform:"translate(158,272) rotate(-49.8)"},coro));
-el("rect",Object.assign({x:-95,y:-38,width:190,height:76,rx:6,transform:"translate(842,272) rotate(49.8)"},coro));
-[[500,108],[158,276],[842,276]].forEach(([x,y])=>txt(x,y,"CORO",{"font-size":13,"font-weight":600,fill:V("coro")}));
-chip("20",206,300); chip("21",440,178); chip("22",560,178); chip("23",794,300);
-
-// bateria (vista de cima, baterista no fundo virado para o público)
-const K={cx:262,cy:128,s:1.2}, kxy=(x,y)=>[K.cx+(x-K.cx)*K.s,K.cy+(y-K.cy)*K.s];
-const pele={fill:V("panel"),stroke:V("banda"),"stroke-width":1.5};
-const prato={fill:V("banda"),"fill-opacity":.08,stroke:V("banda"),"stroke-width":1,"stroke-opacity":.6};
-alvo=el("g",{transform:`translate(${K.cx},${K.cy}) scale(${K.s}) translate(${-K.cx},${-K.cy})`});
-el("circle",Object.assign({cx:217,cy:146,r:16},prato));
-el("circle",Object.assign({cx:295,cy:150,r:15},prato));
-el("circle",Object.assign({cx:311,cy:104,r:11},prato));
-el("rect",Object.assign({x:241,y:128,width:32,height:38,rx:3},pele));
-el("circle",Object.assign({cx:225,cy:110,r:13},pele));
-el("circle",Object.assign({cx:247,cy:124,r:8},pele));
-el("circle",Object.assign({cx:269,cy:124,r:8},pele));
-el("circle",Object.assign({cx:287,cy:112,r:11},pele));
-el("circle",{cx:257,cy:90,r:8,fill:"none",stroke:V("muted"),"stroke-width":1,"stroke-dasharray":"2 2"});
-alvo=svg;
-[["1",257,174],["2",288,126],["3",226,130],["4",314,128]].forEach(([c,x,y])=>{const [a,b]=kxy(x,y);chip(c,a,b,10)});
-txt(285,188,"BATERIA",{"text-anchor":"start","font-size":12,"font-weight":600,fill:V("banda")});
-txt(285,203,"1 Bumbo · 2 Caixa · 3–4 Overheads",{"text-anchor":"start","font-size":10.5,fill:V("muted")});
-
-// orquestra em blocos (organização do desenho do Laurindo)
-txt(500,258,"ORQUESTRA · VIRADA PARA O MAESTRO",{fill:V("muted"),"letter-spacing":"1.5"});
-const ROWS=[
- {y:270,cells:[["Trompa",["15"]],["Sax alto · tenor",["16"]],["Trompetes 1 · 2",["17"]],["Trombones 1 · 2",["18"]],["Tuba",["19"]]]},
- {y:326,cells:[["C.baixo acústico · elétrico",["12","5"]],["2º Violino",["9"]],["Oboé · Flauta",["13"]],["Clarinete · Clarone",["14"]]]},
- {y:382,cells:[["Viola",["10"]],["1º Violino",["8"]],null,null]},
- {y:438,cells:[["Cello",["11"]],["Coral infantil",["24"],2],null,["Solistas",["25","26","27"]]]}
-];
-const X0=250,W=500,H=52;
-ROWS.forEach(r=>{
-  const n=r.cells.length; let x=X0;
-  r.cells.forEach(c=>{
-    const span=c&&c[2]?c[2]:1, w=W/n*span;
-    if(c){
-      const g=G[c[1][0]];
-      el("rect",{x:x+2,y:r.y,width:w-4,height:H-4,rx:4,fill:V("cell"),stroke:V(g),"stroke-width":1.2,"stroke-opacity":.8});
-      txt(x+w/2,r.y+17,c[0],{"font-size":c[0].length>18?9.5:11});
-      chips(c[1],x+w/2,r.y+34);
-    }
-    x+=w; if(c&&c[2])r.cells.splice(r.cells.indexOf(c)+1,c[2]-1);
-  });
-});
-
-// teclados
-el("rect",{x:90,y:440,width:100,height:30,rx:4,fill:"none",stroke:V("banda"),"stroke-width":1.5});
-chip("7",140,455); txt(140,486,"Teclado 2 · piano");
-el("rect",{x:810,y:440,width:100,height:30,rx:4,fill:"none",stroke:V("banda"),"stroke-width":1.5});
-chip("6",860,455); txt(860,486,"Teclado 1");
-
-// frente
-el("rect",{x:455,y:532,width:90,height:70,rx:4,fill:V("panel"),stroke:V("stage-edge"),"stroke-width":1.5});
-txt(500,575,"M",{"font-size":22,"font-weight":700});
-chip("28",740,560); txt(740,586,"Narração");
-chip("29",840,560); txt(840,586,"Pastor");
-txt(160,575,"Fora do palco: 30 Mac · 31–32 Live",{fill:V("muted"),"font-size":10.5});
-
-document.getElementById("legend").innerHTML=Object.entries(GROUPS).map(([k,v])=>`<span><i class="dot" style="background:var(--${k})"></i>${v}</span>`).join("");
-
+const GROUPS={banda:"Banda",cordas:"Cordas",sopros:"Sopros",coro:"Coro",vozes:"Vozes",extra:"Projeção e live",retorno:"Retorno"};
 const SEC={banda:"Banda",cordas:"Orquestra",coro:"Coro",vozes:"Vozes",extra:"Projeção e live"};
-let html="",last="";
-CH.forEach(c=>{
-  if(c.g!==last&&SEC[c.g])html+=`<tr class="grp"><td colspan="4">${SEC[c.g]}</td></tr>`;
-  last=c.g;
-  html+=`<tr><td class="ch"><span class="chip" style="background:var(--${c.g})">${c.ch}</span></td><td>${c.src}</td><td>${c.lig}</td><td class="note">${c.obs||""}</td></tr>`;
-});
-document.getElementById("rows").innerHTML=html;
+const rows=list=>list.map(([ch,src,g,lig,obs])=>({ch,src,g,lig,obs}));
+
+const ALPHA=rows([
+ ["1","Bumbo","banda","Mic bateria"],["2","Caixa","banda","Mic bateria"],["3","Overhead L","banda","Mic bateria"],["4","Overhead R","banda","Mic bateria"],
+ ["5","Contrabaixo elétrico","banda","DI","Mesmo músico do acústico (ch 12)"],
+ ["6","Teclado 1","banda","DI mono","Canto direito"],["7","Teclado 2 · piano principal","banda","DI mono","Lado esquerdo"],
+ ["8","1º Violino","cordas","Mic próprio · XLR"],["9","2º Violino","cordas","Mic próprio · XLR"],["10","Viola","cordas","Mic próprio · XLR"],
+ ["11","Cello","cordas","Mic próprio · XLR"],["12","Contrabaixo acústico","cordas","Mic próprio · XLR"],
+ ["13","Oboé + Flauta","sopros","A definir pela equipe","Mesmo canal"],["14","Clarinete + Clarone","sopros","A definir pela equipe","Mesmo canal"],
+ ["15","Trompa","sopros","A definir pela equipe","Campana aponta para trás"],["16","Sax alto + Sax tenor","sopros","A definir pela equipe","Mesmo canal"],
+ ["17","Trompetes 1 + 2","sopros","A definir pela equipe","Mesmo canal"],["18","Trombones 1 + 2","sopros","A definir pela equipe","Mesmo canal"],
+ ["19","Tuba","sopros","A definir pela equipe"],
+ ["20","Coro · arco esquerdo","coro","A definir pela equipe"],["21","Coro · centro E","coro","A definir pela equipe"],
+ ["22","Coro · centro D","coro","A definir pela equipe"],["23","Coro · arco direito","coro","A definir pela equipe"],
+ ["24","Coral infantil","coro","A definir pela equipe","Frente, ao lado do maestro"],
+ ["25","Solista 1","vozes","Sem fio"],["26","Solista 2","vozes","Sem fio"],["27","Solista 3","vozes","Sem fio"],
+ ["28","Narração","vozes","Sem fio"],["29","Pastor","vozes","Headset ou lapela"],
+ ["30","Mac da projeção","extra","DI mono","Áudio dos vídeos"],["31","Live 1","extra","Linha"],["32","Live 2","extra","Linha"]
+]);
+
+const TAMBORE=rows([
+ ["1","Bumbo","banda","Mic bateria"],["2","Caixa","banda","Mic bateria"],["3","Overhead L","banda","Mic bateria"],["4","Overhead R","banda","Mic bateria"],
+ ["5","Contrabaixo elétrico","banda","DI","Mesmo músico do acústico (nº 12)"],
+ ["6","Teclado 1","banda","DI","Junto do piano, lado esquerdo"],["7","Piano / teclado principal","banda","DI","Lado esquerdo da orquestra"],
+ ["8","1º Violino","cordas","Mic próprio · XLR"],["9","2º Violino","cordas","Mic próprio · XLR"],["10","Viola","cordas","Mic próprio · XLR"],
+ ["11","Cello","cordas","Mic próprio · XLR"],["12","Contrabaixo acústico","cordas","Mic próprio · XLR"],
+ ["13","Oboé","sopros","A definir pela equipe"],["14","Flauta","sopros","A definir pela equipe"],
+ ["15","Clarinete","sopros","A definir pela equipe"],["16","Clarone","sopros","A definir pela equipe"],
+ ["17","Trompa","sopros","A definir pela equipe","Campana aponta para trás"],
+ ["18","Sax alto","sopros","A definir pela equipe"],["19","Sax tenor","sopros","A definir pela equipe"],
+ ["20","1º Trompete","sopros","A definir pela equipe"],["21","2º Trompete","sopros","A definir pela equipe"],
+ ["22","1º Trombone","sopros","A definir pela equipe"],["23","2º Trombone","sopros","A definir pela equipe"],
+ ["24","Tuba","sopros","A definir pela equipe"],
+ ["25","Coro · arco esquerdo","coro","A definir pela equipe","P1, P2, P7"],["26","Coro · centro E","coro","A definir pela equipe","P3"],
+ ["27","Coro · centro D","coro","A definir pela equipe","P4"],["28","Coro · arco direito","coro","A definir pela equipe","P5, P6, P8"],
+ ["29","Coral infantil","coro","A definir pela equipe","Frente, ao lado do maestro"],
+ ["30","Solista 1","vozes","Sem fio"],["31","Solista 2","vozes","Sem fio"],["32","Solista 3","vozes","Sem fio"],
+ ["33","Narração","vozes","Sem fio","Lado direito"],["34","Pastor","vozes","Headset ou lapela","Posição livre"],
+ ["35","Mac da projeção","extra","DI mono","Áudio dos vídeos"],["36","Live 1","extra","Linha"],["37","Live 2","extra","Linha"]
+]);
+
+// ---------- desenho ----------
+const NS="http://www.w3.org/2000/svg";
+function canvas(svg,data){
+  const G=Object.fromEntries(data.map(c=>[c.ch,c.g]));
+  let alvo=svg;
+  const V=n=>`var(--${n})`;
+  const el=(t,a,s)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(s!=null)e.textContent=s;alvo.appendChild(e);return e};
+  const txt=(x,y,s,o={})=>el("text",Object.assign({x,y,"text-anchor":"middle","font-size":11,fill:V("fg"),"font-family":"var(--sans)"},o),s);
+  const chip=(ch,x,y,r)=>{
+    const g=G[ch];
+    if(r){el("circle",{cx:x,cy:y,r,fill:V(g)});txt(x,y+3.5,ch,{"font-size":10,"font-weight":600,fill:V("chip-fg"),"font-family":"var(--mono)"});return}
+    const w=ch.length>1?28:22;
+    el("rect",{x:x-w/2,y:y-10,width:w,height:20,rx:10,fill:V(g)});
+    txt(x,y+4,ch,{"font-size":11.5,"font-weight":600,fill:V("chip-fg"),"font-family":"var(--mono)"});
+  };
+  const chips=(list,cx,y)=>{const w=30,t=list.length*w-4;list.forEach((c,i)=>chip(c,cx-t/2+i*w+13,y))};
+  const zona=(a)=>el("rect",Object.assign({rx:6,fill:V("coro"),"fill-opacity":.14,stroke:V("coro"),"stroke-opacity":.5,"stroke-dasharray":"5 4"},a));
+  // bateria vista de cima; baterista ao fundo, virado para o público
+  const kit=(cx,cy,s,mics)=>{
+    const pele={fill:V("panel"),stroke:V("banda"),"stroke-width":1.5};
+    const prato={fill:V("banda"),"fill-opacity":.08,stroke:V("banda"),"stroke-width":1,"stroke-opacity":.6};
+    const g=el("g",{transform:`translate(${cx},${cy}) scale(${s}) translate(-262,-128)`});alvo=g;
+    el("circle",Object.assign({cx:217,cy:146,r:16},prato));el("circle",Object.assign({cx:295,cy:150,r:15},prato));el("circle",Object.assign({cx:311,cy:104,r:11},prato));
+    el("rect",Object.assign({x:241,y:128,width:32,height:38,rx:3},pele));
+    el("circle",Object.assign({cx:225,cy:110,r:13},pele));el("circle",Object.assign({cx:247,cy:124,r:8},pele));
+    el("circle",Object.assign({cx:269,cy:124,r:8},pele));el("circle",Object.assign({cx:287,cy:112,r:11},pele));
+    el("circle",{cx:257,cy:90,r:8,fill:"none",stroke:V("muted"),"stroke-width":1,"stroke-dasharray":"2 2"});
+    alvo=svg;
+    [[257,174],[288,126],[226,130],[314,128]].forEach(([x,y],i)=>chip(mics[i],cx+(x-262)*s,cy+(y-128)*s,10));
+  };
+  // grade da orquestra: cada linha é uma lista de células [nome, chips, span]; null = vazio; "M" = maestro
+  const grade=(X0,W,linhas,H)=>linhas.forEach(r=>{
+    const cols=r.cells.reduce((n,c)=>n+((c&&c[2])||1),0); let x=X0;
+    r.cells.forEach(c=>{
+      const span=(c&&c[2])||1, w=W/cols*span;
+      if(c==="M"){el("rect",{x:x+w/2-26,y:r.y+2,width:52,height:H-8,rx:4,fill:V("panel"),stroke:V("fg"),"stroke-width":1.5});txt(x+w/2,r.y+H/2+5,"M",{"font-size":18,"font-weight":700})}
+      else if(c){
+        const g=G[c[1][0]];
+        el("rect",{x:x+2,y:r.y,width:w-4,height:H-4,rx:4,fill:V("cell"),stroke:V(g),"stroke-width":1.2,"stroke-opacity":.8});
+        txt(x+w/2,r.y+16,c[0],{"font-size":c[0].length>16||w<70?9.5:11});
+        chips(c[1],x+w/2,r.y+33);
+      }
+      x+=w;
+    });
+  });
+  const retorno=(x,y,rot,rotulo,anchor="middle",dx=0,dy=26)=>{
+    el("path",{d:"M-14,-7 L14,-7 L10,7 L-10,7 Z",fill:V("retorno"),"fill-opacity":.25,stroke:V("retorno"),"stroke-width":1.5,transform:`translate(${x},${y}) rotate(${rot})`});
+    txt(x+dx,y+dy,rotulo,{"font-size":10,fill:V("retorno"),"font-weight":600,"text-anchor":anchor});
+  };
+  return {el,txt,chip,chips,zona,kit,grade,retorno,V};
+}
+
+// ---------- Alpha ----------
+(function(){
+  const c=canvas(document.getElementById("svg-alpha"),ALPHA), {el,txt,chip,zona,V}=c;
+  el("polygon",{points:"60,300 280,40 720,40 940,300 940,520 60,520",fill:V("stage"),stroke:V("stage-edge"),"stroke-width":2});
+  el("rect",{x:60,y:520,width:880,height:100,fill:V("apron"),stroke:V("stage-edge"),"stroke-width":2});
+  txt(500,28,"FUNDO",{fill:V("muted"),"letter-spacing":"2","font-size":12});
+  txt(500,656,"PÚBLICO",{fill:V("muted"),"letter-spacing":"2","font-size":12});
+  zona({x:340,y:58,width:320,height:92});
+  zona({x:-95,y:-38,width:190,height:76,transform:"translate(158,272) rotate(-49.8)"});
+  zona({x:-95,y:-38,width:190,height:76,transform:"translate(842,272) rotate(49.8)"});
+  [[500,108],[158,276],[842,276]].forEach(([x,y])=>txt(x,y,"CORO",{"font-size":13,"font-weight":600,fill:V("coro")}));
+  chip("20",206,300);chip("21",440,178);chip("22",560,178);chip("23",794,300);
+  c.retorno(500,200,0,"Retorno central do coral · só piano","middle",0,24);
+  c.kit(262,128,1.2,["1","2","3","4"]);
+  txt(285,188,"BATERIA",{"text-anchor":"start","font-size":12,"font-weight":600,fill:V("banda")});
+  txt(285,203,"1 Bumbo · 2 Caixa · 3–4 Overheads",{"text-anchor":"start","font-size":10.5,fill:V("muted")});
+  txt(500,262,"ORQUESTRA · VIRADA PARA O MAESTRO",{fill:V("muted"),"letter-spacing":"1.5"});
+  c.grade(250,500,[
+   {y:272,cells:[["Trompa",["15"]],["Sax alto · tenor",["16"]],["Trompetes 1 · 2",["17"]],["Trombones 1 · 2",["18"]],["Tuba",["19"]]]},
+   {y:326,cells:[["C.baixo acústico · elétrico",["12","5"]],["2º Violino",["9"]],["Oboé · Flauta",["13"]],["Clarinete · Clarone",["14"]]]},
+   {y:380,cells:[["Viola",["10"]],["1º Violino",["8"]],null,null]},
+   {y:434,cells:[["Cello",["11"]],["Coral infantil",["24"],2],["Solistas",["25","26","27"]]]}
+  ],52);
+  el("rect",{x:90,y:440,width:100,height:30,rx:4,fill:"none",stroke:V("banda"),"stroke-width":1.5});chip("7",140,455);txt(140,486,"Teclado 2 · piano");
+  el("rect",{x:810,y:440,width:100,height:30,rx:4,fill:"none",stroke:V("banda"),"stroke-width":1.5});chip("6",860,455);txt(860,486,"Teclado 1");
+  el("rect",{x:455,y:532,width:90,height:70,rx:4,fill:V("panel"),stroke:V("stage-edge"),"stroke-width":1.5});txt(500,575,"M",{"font-size":22,"font-weight":700});
+  chip("28",740,560);txt(740,586,"Narração");chip("29",840,560);txt(840,586,"Pastor");
+  txt(160,575,"Fora do palco: 30 Mac · 31–32 Live",{fill:V("muted"),"font-size":10.5});
+})();
+
+// ---------- Tamboré (desenho do Laurindo) ----------
+(function(){
+  const c=canvas(document.getElementById("svg-tambore"),TAMBORE), {el,txt,chip,zona,V}=c;
+  el("polygon",{points:"380,30 620,30 970,320 970,400 780,620 220,620 30,400 30,320",fill:V("stage"),stroke:V("stage-edge"),"stroke-width":2});
+  // escadas laterais
+  [[18,330],[958,330]].forEach(([x,y])=>{for(let i=0;i<4;i++)el("line",{x1:x,y1:y+i*20,x2:x+24,y2:y+i*20,stroke:V("stage-edge"),"stroke-width":1})});
+  txt(500,18,"FUNDO",{fill:V("muted"),"letter-spacing":"2","font-size":12});
+  txt(500,656,"PÚBLICO",{fill:V("muted"),"letter-spacing":"2","font-size":12});
+  el("line",{x1:420,y1:46,x2:580,y2:46,stroke:V("fg"),"stroke-width":3});txt(500,40,"Telão",{"font-size":10,fill:V("muted")});
+  // coro: P3/P4 no centro, P1/P2/P7 à esquerda, P5/P6/P8 à direita
+  zona({x:400,y:58,width:200,height:84});
+  zona({x:-115,y:-40,width:230,height:80,transform:"translate(282,190) rotate(-39.6)"});
+  zona({x:-115,y:-40,width:230,height:80,transform:"translate(718,190) rotate(39.6)"});
+  txt(500,92,"CORO · P3 · P4",{"font-size":12,"font-weight":600,fill:V("coro")});
+  txt(282,194,"P1 · P2 · P7",{"font-size":12,"font-weight":600,fill:V("coro"),transform:"rotate(-39.6 282 190)"});
+  txt(718,194,"P5 · P6 · P8",{"font-size":12,"font-weight":600,fill:V("coro"),transform:"rotate(39.6 718 190)"});
+  txt(500,128,"Coral · 51 pessoas",{"font-size":10.5,fill:V("coro")});
+  chip("25",345,262);chip("26",460,165);chip("27",540,165);chip("28",655,262);
+  c.retorno(232,292,-40,"Side coral · só piano","middle",0,26);
+  c.retorno(768,292,40,"Side coral · só piano","middle",0,26);
+  // bateria no quadrado à direita
+  el("rect",{x:-50,y:-50,width:100,height:100,fill:"none",stroke:V("banda"),"stroke-width":1.2,"stroke-opacity":.7,transform:"translate(862,372) rotate(45)"});
+  c.kit(862,362,1.0,["1","2","3","4"]);
+  txt(862,446,"BATERIA",{"font-size":11,"font-weight":600,fill:V("banda")});
+  // orquestra em blocos
+  txt(530,312,"ORQUESTRA · VIRADA PARA O MAESTRO",{fill:V("muted"),"letter-spacing":"1.5"});
+  c.grade(320,440,[
+   {y:322,cells:[["Trompa",["17"]],["Sax alto",["18"]],["Sax tenor",["19"]],["Tpt 1",["20"]],["Tpt 2",["21"]],["Tbn 1",["22"]],["Tbn 2",["23"]],["Tuba",["24"]]]},
+   {y:372,cells:[["Contrabaixos",["5","12"]],["2º Violino",["9"]],["Oboé",["13"]],["Clarone",["16"]]]},
+   {y:422,cells:[["Viola",["10"]],["1º Violino",["8"]],["Flauta",["14"]],["Clarinete",["15"]]]},
+   {y:472,cells:[["Cello",["11"]],null,null,["Solistas",["30","31","32"]]]},
+   {y:522,cells:[["Coral infantil",["29"],2],"M",null]}
+  ],50);
+  // piano / teclado principal à esquerda da grade
+  el("rect",{x:276,y:372,width:38,height:196,rx:4,fill:"none",stroke:V("banda"),"stroke-width":1.5});
+  chip("7",295,388);chip("6",295,416);
+  txt(0,0,"Piano · teclado 1",{"font-size":11,transform:"translate(299,495) rotate(-90)"});
+  chip("33",840,500);txt(840,526,"Narração");
+  txt(130,576,"34 Pastor (sem fio) · 35 Mac · 36–37 Live",{"font-size":10.5,fill:V("muted")});
+})();
+
+// ---------- tabelas, legendas, abas ----------
+function tabela(id,data){
+  let h="",last="";
+  data.forEach(c=>{
+    if(c.g!==last&&SEC[c.g])h+=`<tr class="grp"><td colspan="4">${SEC[c.g]}</td></tr>`;
+    last=c.g;
+    h+=`<tr><td class="ch"><span class="chip" style="background:var(--${c.g})">${c.ch}</span></td><td>${c.src}</td><td>${c.lig}</td><td class="note">${c.obs||""}</td></tr>`;
+  });
+  document.getElementById(id).innerHTML=h;
+}
+tabela("rows-alpha",ALPHA);tabela("rows-tambore",TAMBORE);
+document.querySelectorAll(".legend").forEach(l=>l.innerHTML=Object.entries(GROUPS).map(([k,v])=>`<span><i class="dot" style="background:var(--${k})"></i>${v}</span>`).join(""));
+function mostrar(){
+  const t=location.hash.replace("#","")==="alpha"?"alpha":"tambore";
+  document.querySelectorAll(".campus").forEach(s=>s.hidden=s.id!=="tab-"+t);
+  document.querySelectorAll(".tabs a").forEach(a=>a.dataset.tab===t?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+}
+addEventListener("hashchange",mostrar);mostrar();
 </script>
 </body>
 </html>
